@@ -1,0 +1,28 @@
+RoboLog – jurnal de construcție pentru roboți
+
+Descriere:
+Aplicația ține evidența construcției unui robot: din ce subsisteme
+e format, ce componente are fiecare subsistem, cât costă și cât
+cântărește totul. Fiecare robot este o structură arborescentă:
+
+  Robot → Subsistem → Componentă
+        → [Notă, Poză, Cost (lei), Greutate (g)]
+
+Exemplu: PETER (robot patruped) → Locomoție → Servomotor MG996R →
+[montat pe piciorul stâng față, poză, 35 lei, 55 g]
+
+Tehnologii:
+- Backend: RESTful API cu Spring Boot 3.5.6 (Java 17, Maven)
+- Bază de date: H2 (prin Spring Data JPA)
+- Interfață: pagină web simplă (HTML + JavaScript)
+
+Funcționalități:
+- <add>     adăugare robot, subsistem, componentă și elementele
+            unei componente (note, poze, cost, greutate)
+- <view>    afișarea arborelui complet al unui robot
+- <summary> cost total și greutate totală, pe fiecare subsistem
+            și pe întregul robot
+
+Design patterns:
+- Composite – structura arborescentă (Robot / Subsistem / Componentă)
+- Visitor   – calculul pentru summary (CostVisitor, WeightVisitor)
