@@ -1,0 +1,59 @@
+package org.example.proj.model;
+
+import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+// Composite - radacina arborelui: Robot -> Subsystem -> RobotComponent -> elemente
+@Entity
+public class Robot {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+    private String description;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "robot_id")
+    @OrderBy("id")
+    private List<Subsystem> subsystems = new ArrayList<>();
+
+    public Robot() {
+    }
+
+    public Robot(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public List<Subsystem> getSubsystems() {
+        return subsystems;
+    }
+
+    public void addSubsystem(Subsystem subsystem) {
+        subsystems.add(subsystem);
+    }
+}
