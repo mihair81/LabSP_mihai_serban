@@ -2,6 +2,8 @@ Student: Șerban Mihai-Robert
 
 Titlu: RoboLog – jurnal de construcție pentru roboți
 
+!!! Toate fisierele se afla in src/main/java/org.example/proj !!!!!
+
 Descriere:
 Aplicația ține evidența construcției unui robot: din ce subsisteme
 e format, ce componente are fiecare subsistem, cât costă și cât
