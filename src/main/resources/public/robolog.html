@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>RoboLog</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 900px; margin: 24px auto; padding: 0 16px; color: #222; }
+        h1 { margin-bottom: 4px; }
+        .muted { color: #888; }
+        .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+        .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+        input, select, button { font: inherit; padding: 4px 8px; }
+        button { cursor: pointer; }
+        ul { list-style: none; padding-left: 22px; margin: 4px 0; }
+        .sub { font-weight: 600; }
+        .comp { font-weight: 500; }
+        .el { color: #555; }
+        .add input { width: 160px; }
+        img { max-height: 60px; vertical-align: middle; border-radius: 4px; }
+        table { border-collapse: collapse; }
+        th, td { padding: 4px 14px; border-bottom: 1px solid #eee; text-align: left; }
+    </style>
+</head>
+<body>
+
+<h1>RoboLog</h1>
+<p class="muted">Jurnal de construcție: Robot → Subsistem → Componentă → [Notă, Poză, Cost, Greutate]</p>
+
+<div class="card">
+    <div class="row">
+        <select id="robotSelect"></select>
+        <button onclick="openSelected()">Deschide</button>
+    </div>
+    <div class="row">
+        <input id="robotName" placeholder="Nume robot">
+        <input id="robotDesc" placeholder="Descriere">
+        <button onclick="addRobot()">Adaugă robot</button>
+    </div>
+</div>
+
+<div id="tree" class="card"><span class="muted">Alege sau adaugă un robot.</span></div>
+<div id="summary" class="card" hidden></div>
+
+<script>
+    const API = '/api';
+    let currentRobotId = null;
+
+    function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c =>
+            ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    }
+
+    async function api(method, url, body) {
+        const res = await fetch(API + url, {
+            method,
+            headers: {'Content-Type': 'application/json'},
+            body: body ? JSON.stringify(body) : undefined
+        });
+        if (!res.ok) {
+            alert('Eroare ' + res.status);
+            throw new Error('HTTP ' + res.status);
+        }
+        return res.json();
+    }
+
+    // ---------- lista de roboti ----------
+
+    async function loadRobots(selectId) {
+        const robots = await api('GET', '/robots');
+        const sel = document.getElementById('robotSelect');
+        sel.innerHTML = robots.length
+            ? robots.map(r => `<option value="${r.id}">${esc(r.name)} (#${r.id})</option>`).join('')
+            : '<option value="">(niciun robot)</option>';
+        if (selectId) sel.value = selectId;
+        return robots;
+    }
+
+    function openSelected() {
+        const id = document.getElementById('robotSelect').value;
+        if (id) showRobot(id);
+    }
+
+    // ---------- <add> ----------
+
+    async function addRobot() {
+        const name = document.getElementById('robotName').value.trim();
+        const description = document.getElementById('robotDesc').value.trim();
+        if (!name) return;
+        const robot = await api('POST', '/robots', {name, description});
+        document.getElementById('robotName').value = '';
+        document.getElementById('robotDesc').value = '';
+        await loadRobots(robot.id);
+        showRobot(robot.id);
+    }
+
+    async function addSubsystem(robotId, btn) {
+        const name = btn.previousElementSibling.value.trim();
+        if (!name) return;
+        await api('POST', `/robots/${robotId}/subsystems`, {name});
+        showRobot(currentRobotId);
+    }
+
+    async function addComponent(subsystemId, btn) {
+        const name = btn.previousElementSibling.value.trim();
+        if (!name) return;
+        await api('POST', `/subsystems/${subsystemId}/components`, {name});
+        showRobot(currentRobotId);
+    }
+
+    async function addElement(componentId, btn) {
+        const input = btn.previousElementSibling;
+        const type = input.previousElementSibling.value;
+        const value = input.value.trim();
+        if (!value) return;
+
+        const body = {type};
+        if (type === 'note') body.text = value;
+        if (type === 'photo') body.url = value;
+        if (type === 'cost') body.amountLei = parseFloat(value);
+        if (type === 'weight') body.grams = parseInt(value);
+        if ((type === 'cost' && isNaN(body.amountLei)) || (type === 'weight' && isNaN(body.grams))) {
+            alert('Introdu un număr');
+            return;
+        }
+
+        await api('POST', `/components/${componentId}/elements`, body);
+        showRobot(currentRobotId);
+    }
+
+    // ---------- <view> ----------
+
+    function elementText(e) {
+        switch (e.type) {
+            case 'note':
+                return `📝 ${esc(e.text)}`;
+            case 'photo':
+                return /^https?:\/\//.test(e.url)
+                    ? `📷 <a href="${esc(e.url)}" target="_blank"><img src="${esc(e.url)}" alt="poză"></a>`
+                    : `📷 ${esc(e.url)}`;
+            case 'cost':
+                return `💰 ${e.amountLei} lei`;
+            case 'weight':
+                return `⚖️ ${e.grams} g`;
+            default:
+                return esc(JSON.stringify(e));
+        }
+    }
+
+    function nameForm(placeholder, onclick) {
+        return `<div class="row add"><input placeholder="${placeholder}"><button onclick="${onclick}">+</button></div>`;
+    }
+
+    function elementForm(componentId) {
+        return `<div class="row add">
+            <select>
+                <option value="note">Notă</option>
+                <option value="photo">Poză (URL)</option>
+                <option value="cost">Cost (lei)</option>
+                <option value="weight">Greutate (g)</option>
+            </select>
+            <input placeholder="valoare">
+            <button onclick="addElement(${componentId}, this)">+</button>
+        </div>`;
+    }
+
+    function renderTree(robot) {
+        let html = `<h2>🤖 ${esc(robot.name)}</h2><p class="muted">${esc(robot.description)}</p><ul>`;
+        for (const s of robot.subsystems) {
+            html += `<li><span class="sub">⚙️ ${esc(s.name)}</span><ul>`;
+            for (const c of s.components) {
+                html += `<li><span class="comp">🔩 ${esc(c.name)}</span><ul>`;
+                for (const e of c.elements) {
+                    html += `<li class="el">${elementText(e)}</li>`;
+                }
+                html += `</ul>${elementForm(c.id)}</li>`;
+            }
+            html += `</ul>${nameForm('Componentă nouă', `addComponent(${s.id}, this)`)}</li>`;
+        }
+        html += `</ul>${nameForm('Subsistem nou', `addSubsystem(${robot.id}, this)`)}`;
+        document.getElementById('tree').innerHTML = html;
+    }
+
+    // ---------- <summary> ----------
+
+    function renderSummary(s) {
+        const rows = s.bySubsystem.map(p =>
+            `<tr><td>${esc(p.name)}</td><td>${p.components}</td><td>${p.costLei} lei</td><td>${p.weightGrams} g</td></tr>`
+        ).join('');
+        const box = document.getElementById('summary');
+        box.innerHTML = `
+            <h3>Summary</h3>
+            <p><b>Cost total:</b> ${s.totalCostLei} lei &nbsp; | &nbsp; <b>Greutate totală:</b> ${s.totalWeightGrams} g</p>
+            <p class="muted">${s.subsystems} subsisteme · ${s.components} componente · ${s.notes} note · ${s.photos} poze</p>
+            <table>
+                <tr><th>Subsistem</th><th>Componente</th><th>Cost</th><th>Greutate</th></tr>
+                ${rows}
+            </table>`;
+        box.hidden = false;
+    }
+
+    async function showRobot(id) {
+        currentRobotId = id;
+        const [robot, summary] = await Promise.all([
+            api('GET', `/robots/${id}`),
+            api('GET', `/robots/${id}/summary`)
+        ]);
+        renderTree(robot);
+        renderSummary(summary);
+    }
+
+    // la pornire: incarca lista si deschide primul robot
+    loadRobots().then(robots => {
+        if (robots.length) showRobot(robots[0].id);
+    });
+</script>
+</body>
+</html>
