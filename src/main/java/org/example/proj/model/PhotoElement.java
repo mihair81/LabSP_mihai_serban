@@ -1,5 +1,7 @@
 package org.example.proj.model;
 
+import org.example.proj.visitor.BuildVisitor;
+
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
@@ -23,5 +25,10 @@ public class PhotoElement extends ComponentElement {
 
     public void setUrl(String url) {
         this.url = url;
+    }
+
+    @Override
+    public void accept(BuildVisitor visitor) {
+        visitor.visitPhoto(this);
     }
 }

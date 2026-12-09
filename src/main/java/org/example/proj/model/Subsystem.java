@@ -1,5 +1,8 @@
 package org.example.proj.model;
 
+import org.example.proj.visitor.BuildVisitor;
+import org.example.proj.visitor.Visitable;
+
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -7,7 +10,7 @@ import java.util.List;
 
 // Composite - nod intermediar (ex: Locomotie, Alimentare, Control)
 @Entity
-public class Subsystem {
+public class Subsystem implements Visitable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,5 +48,13 @@ public class Subsystem {
 
     public void addComponent(RobotComponent component) {
         components.add(component);
+    }
+
+    @Override
+    public void accept(BuildVisitor visitor) {
+        visitor.visitSubsystem(this);
+        for (RobotComponent component : components) {
+            component.accept(visitor);
+        }
     }
 }
