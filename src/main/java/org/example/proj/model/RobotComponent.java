@@ -1,5 +1,8 @@
 package org.example.proj.model;
 
+import org.example.proj.visitor.BuildVisitor;
+import org.example.proj.visitor.Visitable;
+
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -8,7 +11,7 @@ import java.util.List;
 // Composite - componenta (ex: Servomotor MG996R), contine elementele frunza
 // Se numeste RobotComponent ca sa nu se confunde cu @Component din Spring
 @Entity
-public class RobotComponent {
+public class RobotComponent implements Visitable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,5 +49,13 @@ public class RobotComponent {
 
     public void addElement(ComponentElement element) {
         elements.add(element);
+    }
+
+    @Override
+    public void accept(BuildVisitor visitor) {
+        visitor.visitComponent(this);
+        for (ComponentElement element : elements) {
+            element.accept(visitor);
+        }
     }
 }

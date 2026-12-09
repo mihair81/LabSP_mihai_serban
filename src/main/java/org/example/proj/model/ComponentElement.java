@@ -1,5 +1,8 @@
 package org.example.proj.model;
 
+import org.example.proj.visitor.BuildVisitor;
+import org.example.proj.visitor.Visitable;
+
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import jakarta.persistence.*;
@@ -16,7 +19,7 @@ import jakarta.persistence.*;
         @JsonSubTypes.Type(value = CostElement.class, name = "cost"),
         @JsonSubTypes.Type(value = WeightElement.class, name = "weight")
 })
-public abstract class ComponentElement {
+public abstract class ComponentElement implements Visitable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,4 +28,8 @@ public abstract class ComponentElement {
     public Long getId() {
         return id;
     }
+
+    // fiecare tip de element (frunza) spune singur ce metoda din visitor se apeleaza
+    @Override
+    public abstract void accept(BuildVisitor visitor);
 }

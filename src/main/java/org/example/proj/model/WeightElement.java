@@ -1,5 +1,7 @@
 package org.example.proj.model;
 
+import org.example.proj.visitor.BuildVisitor;
+
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
@@ -22,5 +24,10 @@ public class WeightElement extends ComponentElement {
 
     public void setGrams(Integer grams) {
         this.grams = grams;
+    }
+
+    @Override
+    public void accept(BuildVisitor visitor) {
+        visitor.visitWeight(this);
     }
 }

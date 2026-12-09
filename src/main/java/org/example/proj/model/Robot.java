@@ -1,5 +1,8 @@
 package org.example.proj.model;
 
+import org.example.proj.visitor.BuildVisitor;
+import org.example.proj.visitor.Visitable;
+
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -7,7 +10,7 @@ import java.util.List;
 
 // Composite - radacina arborelui: Robot -> Subsystem -> RobotComponent -> elemente
 @Entity
-public class Robot {
+public class Robot implements Visitable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -55,5 +58,14 @@ public class Robot {
 
     public void addSubsystem(Subsystem subsystem) {
         subsystems.add(subsystem);
+    }
+
+    // Composite: se viziteaza pe sine, apoi pe fiecare copil
+    @Override
+    public void accept(BuildVisitor visitor) {
+        visitor.visitRobot(this);
+        for (Subsystem subsystem : subsystems) {
+            subsystem.accept(visitor);
+        }
     }
 }

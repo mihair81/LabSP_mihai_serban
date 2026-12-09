@@ -1,5 +1,7 @@
 package org.example.proj.model;
 
+import org.example.proj.visitor.BuildVisitor;
+
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
@@ -22,5 +24,10 @@ public class CostElement extends ComponentElement {
 
     public void setAmountLei(Double amountLei) {
         this.amountLei = amountLei;
+    }
+
+    @Override
+    public void accept(BuildVisitor visitor) {
+        visitor.visitCost(this);
     }
 }
