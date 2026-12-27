@@ -3,6 +3,8 @@ package org.example.proj.model;
 import org.example.proj.visitor.BuildVisitor;
 import org.example.proj.visitor.Visitable;
 
+import jakarta.validation.constraints.NotBlank;
+
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -17,6 +19,7 @@ public class RobotComponent implements Visitable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "numele componentei este obligatoriu")
     private String name;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
