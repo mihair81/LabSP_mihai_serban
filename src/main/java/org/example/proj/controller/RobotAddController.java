@@ -5,6 +5,7 @@ import org.example.proj.model.Robot;
 import org.example.proj.model.RobotComponent;
 import org.example.proj.model.Subsystem;
 import org.example.proj.service.RobotAddService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,25 +21,25 @@ public class RobotAddController {
 
     @PostMapping("/robots")
     @ResponseStatus(HttpStatus.CREATED)
-    public Robot addRobot(@RequestBody Robot robot) {
+    public Robot addRobot(@Valid @RequestBody Robot robot) {
         return addService.addRobot(robot);
     }
 
     @PostMapping("/robots/{robotId}/subsystems")
     @ResponseStatus(HttpStatus.CREATED)
-    public Subsystem addSubsystem(@PathVariable Long robotId, @RequestBody Subsystem subsystem) {
+    public Subsystem addSubsystem(@PathVariable Long robotId, @Valid @RequestBody Subsystem subsystem) {
         return addService.addSubsystem(robotId, subsystem);
     }
 
     @PostMapping("/subsystems/{subsystemId}/components")
     @ResponseStatus(HttpStatus.CREATED)
-    public RobotComponent addComponent(@PathVariable Long subsystemId, @RequestBody RobotComponent component) {
+    public RobotComponent addComponent(@PathVariable Long subsystemId, @Valid @RequestBody RobotComponent component) {
         return addService.addComponent(subsystemId, component);
     }
 
     @PostMapping("/components/{componentId}/elements")
     @ResponseStatus(HttpStatus.CREATED)
-    public ComponentElement addElement(@PathVariable Long componentId, @RequestBody ComponentElement element) {
+    public ComponentElement addElement(@PathVariable Long componentId, @Valid @RequestBody ComponentElement element) {
         return addService.addElement(componentId, element);
     }
 }

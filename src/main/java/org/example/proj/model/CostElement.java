@@ -2,6 +2,9 @@ package org.example.proj.model;
 
 import org.example.proj.visitor.BuildVisitor;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
@@ -9,6 +12,8 @@ import jakarta.persistence.Entity;
 @DiscriminatorValue("cost")
 public class CostElement extends ComponentElement {
 
+    @NotNull(message = "costul este obligatoriu")
+    @PositiveOrZero(message = "costul nu poate fi negativ")
     private Double amountLei;
 
     public CostElement() {
