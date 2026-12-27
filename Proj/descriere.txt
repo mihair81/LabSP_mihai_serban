@@ -1,7 +1,6 @@
 Student: Șerban Mihai-Robert
 
 Titlu: RoboLog – jurnal de construcție pentru roboți
-
 !!! Toate fisierele se afla in src/main/java/org.example/proj !!!!!
 
 Descriere:
@@ -17,7 +16,8 @@ Exemplu: PETER (robot patruped) → Locomoție → Servomotor MG996R →
 
 Tehnologii:
 - Backend: RESTful API cu Spring Boot 3.5.6 (Java 17, Maven)
-- Bază de date: H2 (prin Spring Data JPA)
+- Bază de date: PostgreSQL în cloud (Neon), pe altă mașină decât aplicația;
+  H2 rămâne pentru rulare locală și pentru teste (profiluri Spring)
 - Interfață: pagină web simplă (HTML + JavaScript) – /robolog.html
 
 Funcționalități:
@@ -31,10 +31,22 @@ Design patterns:
 - Composite – structura arborescentă (Robot / Subsistem / Componentă)
 - Visitor   – calculul pentru summary (SummaryVisitor: cost, greutate, numărători)
 
-Organizare git:
+Testare automată (JUnit 5 + Spring Boot Test):
+- teste de non-regresie (MockMvc): add / view / summary prin API,
+  scrise ÎNAINTE de mutarea bazei de date și rulate din nou după
+  (pe H2 și pe PostgreSQL în cloud)
+- teste unitare: SummaryVisitor (Java pur) și RobotAddService (Mockito)
+- teste de validare: date greșite → 400 Bad Request și nu se salvează
+  (nume gol, cost/greutate negative, link invalid, tip necunoscut, JSON stricat)
+
+Organizare git (branch per funcționalitate, ca la book project):
 - feature/model-db  – entități + repository-uri
 - feature/add       – endpoint-uri POST
 - feature/view      – endpoint-uri GET + afișarea arborelui
 - feature/summary   – calcul cost și greutate totală
 - feature/ui        – interfața web
+- tests-nonregression – teste de non-regresie
+- unit-tests        – teste unitare
+- validation        – validarea datelor + teste
+- remote-db         – baza de date mutată în cloud (PostgreSQL)
 fiecare integrat în main prin pull request.

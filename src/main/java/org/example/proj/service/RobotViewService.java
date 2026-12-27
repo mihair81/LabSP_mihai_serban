@@ -6,6 +6,7 @@ import org.example.proj.model.Subsystem;
 import org.example.proj.repository.RobotComponentRepository;
 import org.example.proj.repository.RobotRepository;
 import org.example.proj.repository.SubsystemRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +32,8 @@ public class RobotViewService {
     }
 
     public List<Robot> getAllRobots() {
-        return robotRepository.findAll();
+        // ordonat dupa id, ca lista sa fie mereu in ordinea adaugarii (H2 sau PostgreSQL)
+        return robotRepository.findAll(Sort.by("id"));
     }
 
     public Robot getRobot(Long id) {
